@@ -9,15 +9,23 @@ export default function QueryProvider({
 }: {
   children: React.ReactNode;
 }) {
-  // BUG: Creating new QueryClient on every render - should use useState
-  const queryClient = new QueryClient({
+  const [queryClient] = useState(() => new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 60 * 1000,
         retry: 1,
+        retryDelay: 1000,
+        staleTime: 5 * 60 * 1000, // 5 minutes
+        gcTime: 10 * 60 * 1000,   // 10 minutes (formerly cacheTime)
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: true,
+        refetchOnMount: true,
+      },
+      mutations: {
+        retry: 1,
+        retryDelay: 1000,
       },
     },
-  });
+  }));
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -1,27 +1,41 @@
+import { z } from "zod";
+
 // BUG: Inconsistent type definitions, missing some fields
-export interface Movie {
-  title: string;
-  imdbID: string;
-  year: number;
-  poster: string;
-  isFavorite?: boolean;
-}
+export const MovieSchema = z
+  .object({
+    title: z.string().nonempty(),
+    imdbID: z.string().nonempty(),
+    year: z.string().nonempty(),
+    poster: z.string().optional(),
+  })
+  .strict();
 
-export interface SearchMoviesResponse {
-  data: {
-    movies: Movie[];
-    count: number;
-    totalResults: string;
-  };
-}
+export const FavoriteMovieSchema = MovieSchema.extend({
+  isFavorite: z.boolean(),
+}).strict();
 
-export interface FavoritesResponse {
-  data: {
-    favorites: Movie[];
-    count: number;
-    totalResults: number; // BUG: Should be string to match API
-    currentPage: number;
-    totalPages: number;
-  };
-}
+export const SearchMoviesResponseSchema = z.object({
+  data: z.object({
+    movies: z.array(FavoriteMovieSchema),
+    count: z.number(),
+    totalResults: z.string(),
+    totalPages: z.number(),
+  })
+})
 
+export const FavoritesResponseSchema = z.object({
+  data: z.object({
+    favorites: z.array(MovieSchema),
+    count: z.number(),
+    totalResults: z.string(),
+    currentPage: z.number(),
+    totalPages: z.number(),
+  })
+})
+
+export const ImdbIDSchema = z.string().nonempty();
+export type Movie = z.infer<typeof MovieSchema>;
+export type FavoriteMovie = z.infer<typeof FavoriteMovieSchema>;
+export type FavoritesResponse = z.infer<typeof FavoritesResponseSchema>;
+export type SearchMoviesResponse = z.infer<typeof SearchMoviesResponseSchema>;
+export type ImdbID = z.infer<typeof ImdbIDSchema>;

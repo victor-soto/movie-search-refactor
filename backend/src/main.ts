@@ -1,17 +1,22 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { NestFactory } from "@nestjs/core";
+import { AppModule } from "./app.module";
+import { ConfigService } from "@nestjs/config";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  // BUG: Hardcoded CORS origins, should use env vars
+  const config = app.get(ConfigService);
   app.enableCors({
-    origin: ['http://localhost:3000'],
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    origin: config.get<string>("CORS_ORIGINS")?.split(",") || [],
+    methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
     credentials: true,
   });
-  // BUG: No error handling
-  await app.listen(process.env.PORT || 3001);
+
+  const port = config.get<number>("PORT") || 3001;
+  await app.listen(port);
   console.log(`Application is running on: ${await app.getUrl()}`);
 }
-bootstrap();
 
+bootstrap().catch((error) => {
+  console.error("Unhandled error during bootstrap:", error);
+  process.exit(1);
+});

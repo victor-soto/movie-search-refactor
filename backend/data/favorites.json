@@ -1,14 +1,16 @@
 [
   {
-    "title": "Test Movie",
-    "imdbID": "tt1234567",
-    "year": 2023,
-    "poster": "http://example.com/poster.jpg"
+    "title": "Better Call Saul",
+    "imdbID": "tt3032476",
+    "year": "2015–2022",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNDdjNTEzMjMtYjM3Mi00NzQ3LWFlNWMtZjdmYWU3ZDkzMjk1XkEyXkFqcGc@._V1_SX300.jpg",
+    "isFavorite": false
   },
   {
-    "title": "Another Movie",
-    "imdbID": "tt7654321",
-    "year": 2022,
-    "poster": "N/A"
+    "title": "El Camino",
+    "imdbID": "tt9243946",
+    "year": "2019",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYTYxMjI2YzUtODQ5Mi00M2JmLTlmNzItOTlkM2MyM2ExM2RlXkEyXkFqcGc@._V1_SX300.jpg",
+    "isFavorite": false
   }
 ]

@@ -22,18 +22,29 @@ const Pagination = ({ currentPage, totalPages, onPageChange }: PaginationProps) 
   const maxVisiblePages = 5;
   const halfVisible = Math.floor(maxVisiblePages / 2);
 
-  let startPage = Math.max(1, currentPage - halfVisible);
-  const endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+  let startPage = currentPage - halfVisible;
+  let endPage = currentPage + halfVisible;
 
-  // BUG: Complex logic, could be simplified
-  if (endPage - startPage + 1 < maxVisiblePages) {
-    startPage = Math.max(1, endPage - maxVisiblePages + 1);
+  if (startPage < 1) {
+    startPage = 1;
+    endPage = Math.min(totalPages, maxVisiblePages);
+  }
+
+  if (endPage > totalPages) {
+    endPage = totalPages;
+    startPage = Math.min(1, totalPages - maxVisiblePages + 1);
   }
 
   const pages = Array.from(
     { length: endPage - startPage + 1 },
     (_, i) => startPage + i
   );
+
+  // Extract conditional logic into descriptive variables
+  const shouldShowFirstPage = startPage > 1;
+  const shouldShowStartEllipsis = startPage > 2;
+  const shouldShowLastPage = endPage < totalPages;
+  const shouldShowEndEllipsis = endPage < totalPages - 1;
 
   return (
     <div className="flex items-center justify-center gap-2 mt-8">
@@ -46,17 +57,17 @@ const Pagination = ({ currentPage, totalPages, onPageChange }: PaginationProps) 
         <ChevronLeft className="h-4 w-4" />
       </Button>
 
-      {/* BUG: Complex conditional rendering */}
-      {startPage > 1 && (
-        <>
-          <Button
-            variant="secondary"
-            onClick={() => onPageChange(1)}
-          >
-            1
-          </Button>
-          {startPage > 2 && <span className="text-muted-foreground">...</span>}
-        </>
+      {shouldShowFirstPage && (
+        <Button
+          variant="secondary"
+          onClick={() => onPageChange(1)}
+        >
+          1
+        </Button>
+      )}
+
+      {shouldShowStartEllipsis && (
+        <span className="text-muted-foreground">...</span>
       )}
 
       {pages.map((page) => (
@@ -70,16 +81,17 @@ const Pagination = ({ currentPage, totalPages, onPageChange }: PaginationProps) 
         </Button>
       ))}
 
-      {endPage < totalPages && (
-        <>
-          {endPage < totalPages - 1 && <span className="text-muted-foreground">...</span>}
-          <Button
-            variant="secondary"
-            onClick={() => onPageChange(totalPages)}
-          >
-            {totalPages}
-          </Button>
-        </>
+      {shouldShowEndEllipsis && (
+        <span className="text-muted-foreground">...</span>
+      )}
+
+      {shouldShowLastPage && (
+        <Button
+          variant="secondary"
+          onClick={() => onPageChange(totalPages)}
+        >
+          {totalPages}
+        </Button>
       )}
 
       <Button
